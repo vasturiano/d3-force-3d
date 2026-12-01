@@ -10,6 +10,9 @@ function nodeEqual(actual, expected, delta) {
       && Math.abs(actual.vx - expected.vx) < delta
       && Math.abs(actual.y - expected.y) < delta
       && Math.abs(actual.vy - expected.vy) < delta
+      && Math.abs(actual.z - expected.z) < delta
+      && Math.abs(actual.vz - expected.vz) < delta
       && !(Math.abs(actual.fx - expected.fx) > delta)
-      && !(Math.abs(actual.fy - expected.fy) > delta);
+      && !(Math.abs(actual.fy - expected.fy) > delta)
+      && !(Math.abs(actual.fz - expected.fz) > delta);
 }

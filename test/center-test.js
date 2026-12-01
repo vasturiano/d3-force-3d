@@ -2,8 +2,8 @@ import {forceCenter, forceSimulation} from "../src/index.js";
 import {assertNodeEqual} from "./asserts.js";
 
 it("forceCenter repositions nodes", () => {
-  const center = forceCenter(0, 0);
-  const f = forceSimulation().force("center", center).stop();
+  const center = forceCenter(0, 0, 0);
+  const f = forceSimulation([], 3).force("center", center).stop();
   const a = {x: 100, y: 0, z: 0}, b = {x: 200, y: 0, z: 0}, c = {x: 300, y: 0, z: 0};
   f.nodes([a, b, c]);
   f.tick();
@@ -14,7 +14,7 @@ it("forceCenter repositions nodes", () => {
 
 it("forceCenter respects fixed positions", () => {
   const center = forceCenter();
-  const f = forceSimulation().force("center", center).stop();
+  const f = forceSimulation([], 3).force("center", center).stop();
   const a = {fx: 0, fy: 0, fz: 0}, b = {}, c = {};
   f.nodes([a, b, c]);
   f.tick();
