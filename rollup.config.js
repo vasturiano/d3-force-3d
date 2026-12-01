@@ -1,20 +1,29 @@
-import nodeResolve from '@rollup/plugin-node-resolve';
+import resolve from '@rollup/plugin-node-resolve';
 import terser from "@rollup/plugin-terser";
-import meta from './package.json' with { type: 'json' };
+import dts from 'rollup-plugin-dts';
+
+import pkg from './package.json' with { type: 'json' };
+const { name, homepage, version, dependencies } = pkg;
+
+const umdConf = {
+  format: 'umd',
+  name: 'd3',
+  banner: `// ${homepage} v${version}`
+};
 
 const config = {
   input: "src/index.js",
-  external: Object.keys(meta.dependencies || {}).filter(key => /^d3-/.test(key)),
+  external: Object.keys(dependencies || {}).filter(key => /^d3-/.test(key)),
   output: {
-    file: `dist/${meta.name}.js`,
-    name: "d3",
-    format: "umd",
+    ...umdConf,
+    file: `dist/${name}.js`,
     indent: false,
     extend: true,
-    banner: `// ${meta.homepage} v${meta.version}`,
-    globals: Object.assign({}, ...Object.keys(meta.dependencies || {}).filter(key => /^d3-/.test(key)).map(key => ({[key]: "d3"})))
+    globals: Object.assign({}, ...Object.keys(dependencies || {}).filter(key => /^d3-/.test(key)).map(key => ({[key]: "d3"})))
   },
-  plugins: []
+  plugins: [
+    resolve()
+  ]
 };
 
 export default [
@@ -23,16 +32,34 @@ export default [
     ...config,
     output: {
       ...config.output,
-      file: `dist/${meta.name}.min.js`
+      file: `dist/${name}.min.js`
     },
     plugins: [
       ...config.plugins,
-      nodeResolve({ jsnext: true }),
       terser({
         output: {
           preamble: config.output.banner
         }
       })
     ]
+  },
+  { // ES module
+    input: 'src/index.js',
+    output: [
+      {
+        format: 'es',
+        file: `dist/${name}.mjs`
+      }
+    ],
+    external: Object.keys(dependencies),
+    plugins: []
+  },
+  { // expose TS declarations
+    input: 'src/index.d.ts',
+    output: [{
+      file: `dist/${name}.d.ts`,
+      format: 'es'
+    }],
+    plugins: [dts()]
   }
 ];
