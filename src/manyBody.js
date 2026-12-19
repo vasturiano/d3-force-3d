@@ -70,7 +70,7 @@ export default function() {
 
   function apply(treeNode, x1, arg1, arg2, arg3) {
     if (!treeNode.value) return true;
-    var x2 = [arg1, arg2, arg3][nDim-1];
+    var x2 = nDim === 1 ? arg1 : nDim === 2 ? arg2 : arg3;
 
     var x = treeNode.x - node.x,
         y = (nDim > 1 ? treeNode.y - node.y : 0),
@@ -80,15 +80,16 @@ export default function() {
 
     // Apply the Barnes-Hut approximation if possible.
     // Limit forces for very close nodes; randomize direction if coincident.
-    if (w * w / theta2 < l) {
+    if (w * w < theta2 * l) {
       if (l < distanceMax2) {
         if (x === 0) x = jiggle(random), l += x * x;
         if (nDim > 1 && y === 0) y = jiggle(random), l += y * y;
         if (nDim > 2 && z === 0) z = jiggle(random), l += z * z;
         if (l < distanceMin2) l = Math.sqrt(distanceMin2 * l);
-        node.vx += x * treeNode.value * alpha / l;
-        if (nDim > 1) { node.vy += y * treeNode.value * alpha / l; }
-        if (nDim > 2) { node.vz += z * treeNode.value * alpha / l; }
+        w = treeNode.value * alpha / l;
+        node.vx += x * w;
+        if (nDim > 1) { node.vy += y * w; }
+        if (nDim > 2) { node.vz += z * w; }
       }
       return true;
     }
